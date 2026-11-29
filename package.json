@@ -1,0 +1,18 @@
+{
+  "name": "notokenlimit-recreation",
+  "version": "1.0.0",
+  "description": "Recreation of NoTokenLimit landing page with 3D robot, animations and interactive effects",
+  "scripts": {
+    "start": "npx serve . -l 3000",
+    "dev": "npx serve . -l 3000"
+  },
+  "keywords": [
+    "landing-page",
+    "threejs",
+    "animations",
+    "ai",
+    "notokenlimit"
+  ],
+  "author": "",
+  "license": "MIT"
+}

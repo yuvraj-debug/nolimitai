@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoTokenLimit — Every frontier model on one subscription</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: #050404;
+      color: #f1ede8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hide default scrollbar for seamless screenshot parity */
+    ::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+      display: none;
+    }
+
+    /* Subtle top ambient glow */
+    .ambient-glow {
+      position: absolute;
+      top: -120px;
+      left: 10%;
+      width: 700px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.07) 0%, rgba(234, 88, 12, 0.015) 40%, transparent 70%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header Nav */
+    .site-header {
+      width: 100%;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 45px 0 28px;
+      background: #050404;
+      position: relative;
+      z-index: 50;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-icon {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-left: 28px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: #999088;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .btn-ghost {
+      text-decoration: none;
+      color: #999088;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: #ffffff;
+    }
+
+    .btn-start-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: #141211;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      color: #f1ede8;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .btn-start-free:hover {
+      background: #1c1917;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-start-free .arrow {
+      font-size: 13px;
+    }
+
+    /* Section Container */
+    .section-models {
+      position: relative;
+      width: 100%;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 16px 45px 60px 28px;
+      z-index: 10;
+    }
+
+    /* Section Typography */
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.13;
+      letter-spacing: -0.028em;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #999088;
+      letter-spacing: -0.01em;
+      max-width: 505px;
+    }
+
+    /* Interactive Models Grid */
+    .models-interactive-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      margin-top: 18px;
+    }
+
+    /* Left Diagram */
+    .network-diagram-wrap {
+      position: relative;
+      width: 420px;
+      height: 420px;
+      flex-shrink: 0;
+      margin-top: -15px;
+    }
+
+    .network-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Radial Lines */
+    .net-line {
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 1.5;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+    }
+
+    .net-line.active {
+      stroke: #ea580c;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.85));
+    }
+
+    /* Center Node */
+    .center-outer-ring {
+      fill: #110f0d;
+      stroke: rgba(234, 88, 12, 0.5);
+      stroke-width: 1.5;
+    }
+
+    .center-inner-dot {
+      fill: #eab308;
+    }
+
+    .center-label {
+      fill: #726b64;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+    }
+
+    /* Outer Nodes */
+    .net-outer-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .net-outer-node:hover {
+      transform: scale(1.05);
+    }
+
+    .node-bg {
+      fill: #121110;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 1.5;
+      transition: stroke 0.25s ease, fill 0.25s ease, filter 0.25s ease;
+    }
+
+    .node-icon-wrap {
+      color: #888580;
+      transition: color 0.25s ease;
+    }
+
+    .node-caption {
+      fill: #666460;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      transition: fill 0.25s ease;
+    }
+
+    /* Active Outer Node */
+    .net-outer-node.active .node-bg {
+      stroke: #f97316;
+      stroke-width: 2;
+      fill: #1a120b;
+      filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.85));
+    }
+
+    .net-outer-node.active .node-icon-wrap {
+      color: #ffffff;
+    }
+
+    .net-outer-node.active .node-caption {
+      fill: #ffffff;
+    }
+
+    /* Floating Ambient Connection Glow Orb */
+    .connection-glow-orb {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.22) 0%, rgba(234, 88, 12, 0.05) 45%, transparent 70%);
+      filter: blur(30px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease, top 0.3s ease, left 0.3s ease;
+    }
+
+    .connection-glow-orb.visible {
+      opacity: 1;
+    }
+
+    /* Right Table of Models */
+    .models-table-wrap {
+      width: 535px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-top: 5px;
+    }
+
+    .model-row {
+      display: flex;
+      align-items: center;
+      height: 68px;
+      padding: 0 12px 0 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid transparent;
+      margin-top: -1px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s ease, border-top-color 0.2s ease;
+    }
+
+    .model-row:last-child {
+      border-bottom: none;
+    }
+
+    .provider-col {
+      width: 132px;
+      flex-shrink: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #726b64;
+      font-weight: 500;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .names-col {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: #f1ede8;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .names-col .dot {
+      color: #726b64;
+      margin: 0 5px;
+    }
+
+    /* Active Row State */
+    .model-row.active {
+      background: rgba(255, 255, 255, 0.035);
+      border-top: 1px solid #ea580c;
+    }
+
+    .model-row.active .provider-col {
+      color: #ea580c;
+      font-weight: 600;
+    }
+
+    .model-row.active .names-col {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* Dim non-active rows when one is hovered */
+    .models-table-wrap.has-active .model-row:not(.active) .names-col {
+      color: #726b64;
+    }
+
+    .models-table-wrap.has-active .model-row:not(.active) .provider-col {
+      color: #55504a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow -->
+  <div class="ambient-glow"></div>
+
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <a href="#" class="brand-logo">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"/>
+      </svg>
+      <span>NoTokenLimit</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#platforms" class="nav-link">Platforms</a>
+      <a href="#why" class="nav-link">Why</a>
+      <a href="#models" class="nav-link">Models</a>
+      <a href="#how-it-works" class="nav-link">How it works</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="#signin" class="btn-ghost">Sign in</a>
+      <a href="#start" class="btn-start-free">
+        Start free <span class="arrow">&rarr;</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Section: Models -->
+  <section class="section-models" id="models">
+    <div class="section-header">
+      <h1 class="section-title">
+        Every frontier model on one<br>subscription
+      </h1>
+      <p class="section-subtitle">
+        One plan unlocks Claude (Opus, Sonnet and Haiku), GPT and Codex, Google Gemini and DeepSeek &mdash; all with unlimited tokens and automatic rate-limit handling. Switch instantly on a single subscription.
+      </p>
+    </div>
+
+    <div class="models-interactive-grid">
+      <!-- Ambient Glow Orb -->
+      <div class="connection-glow-orb visible" id="connectionGlowOrb" style="left: 260px; top: 300px;"></div>
+
+      <!-- Left: Radial Connected Node Diagram -->
+      <div class="network-diagram-wrap">
+        <svg class="network-svg" id="networkSvg" viewBox="0 0 420 420">
+          <defs>
+            <filter id="activeGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+
+            <radialGradient id="centerWarmHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ea580c" stop-opacity="0.32"/>
+              <stop offset="45%" stop-color="#d97706" stop-opacity="0.12"/>
+              <stop offset="75%" stop-color="#d97706" stop-opacity="0.02"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Large ambient amber glow behind center hub -->
+          <circle cx="210" cy="210" r="105" fill="url(#centerWarmHalo)" class="center-halo"/>
+
+          <!-- Connection Lines: Center (210, 210) to 5 Outer Nodes -->
+          <!-- Anthropic (Top: 210, 82) -->
+          <line id="line-anthropic" class="net-line" x1="210" y1="210" x2="210" y2="82"/>
+          <!-- OpenAI (Upper Right: 334, 156) -->
+          <line id="line-openai" class="net-line" x1="210" y1="210" x2="334" y2="156"/>
+          <!-- Google (Lower Right: 304, 304) -->
+          <line id="line-google" class="net-line" x1="210" y1="210" x2="304" y2="304"/>
+          <!-- DeepSeek (Lower Left: 116, 304) -->
+          <line id="line-deepseek" class="net-line active" x1="210" y1="210" x2="116" y2="304"/>
+          <!-- Meta (Upper Left: 86, 156) -->
+          <line id="line-meta" class="net-line" x1="210" y1="210" x2="86" y2="156"/>
+
+          <!-- Center Hub Node -->
+          <g class="net-center-node" transform="translate(210, 210)">
+            <circle class="center-outer-ring" r="21"/>
+            <circle class="center-inner-dot" r="8"/>
+            <text y="40" class="center-label" text-anchor="middle">ONE SUBSCRIPTION</text>
+          </g>
+
+          <!-- Node 1: Anthropic (Top) -->
+          <g id="node-anthropic" class="net-outer-node" data-model="anthropic" transform="translate(210, 82)">
+            <circle class="node-bg" r="21"/>
+            <g class="node-icon-wrap" transform="translate(0, 0)">
+              <!-- Official Anthropic A\ mark -->
+              <path fill="currentColor" fill-rule="evenodd" d="M-7.5 7 L-3.5 -6 L-0.8 -6 L3.2 7 L0.8 7 L-0.2 3.2 L-4.8 3.2 L-5.8 7 Z M-4.1 1.2 L-0.9 1.2 L-2.5 -4 Z"/>
+              <path fill="currentColor" d="M5 -6 L7.5 -6 L3.8 7 L1.3 7 Z"/>
+            </g>
+            <text y="36" class="node-caption" text-anchor="middle">ANTHROPIC</text>
+          </g>
+
+          <!-- Node 2: OpenAI (Upper Right) -->
+          <g id="node-openai" class="net-outer-node" data-model="openai" transform="translate(334, 156)">
+            <circle class="node-bg" r="21"/>
+            <g class="node-icon-wrap" transform="translate(-10, -10)">
+              <!-- Official OpenAI Rosette Swirl -->
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M22.28 9.37a6.38 6.38 0 0 0-.53-4.13 6.46 6.46 0 0 0-4.07-3.4 6.47 6.47 0 0 0-6.19 1.48 6.43 6.43 0 0 0-4.7 2.27 6.45 6.45 0 0 0-1.4 5 6.42 6.42 0 0 0-3.6 2.65 6.46 6.46 0 0 0-.75 5.14 6.47 6.47 0 0 0 2.8 4.25 6.42 6.42 0 0 0 .53 4.13 6.46 6.46 0 0 0 4.07 3.4 6.47 6.47 0 0 0 6.19-1.48 6.43 6.43 0 0 0 4.7-2.27 6.45 6.45 0 0 0 1.4-5 6.42 6.42 0 0 0 3.6-2.65 6.46 6.46 0 0 0 .75-5.14 6.47 6.47 0 0 0-2.8-4.25zm-8.48 12.98a4.93 4.93 0 0 1-2.92-.95l.13-.08 4.86-2.81a.8.8 0 0 0 .4-.69v-6.87l2.06 1.19v5.68a4.94 4.94 0 0 1-4.53 4.53zm-8.44-4.88a4.92 4.92 0 0 1-.65-3.01l.13.08 4.86 2.81a.8.8 0 0 0 .8 0l5.95-3.43v2.38l-4.92 2.84a4.94 4.94 0 0 1-6.17-1.67zm-1.85-9.76a4.93 4.93 0 0 1 2.27-2.06v5.79a.8.8 0 0 0 .4.69l5.95 3.44-2.06 1.19-4.92-2.84a4.94 4.94 0 0 1-1.64-6.21zm14.34 2.87-5.95-3.44 2.06-1.19 4.92 2.84a4.94 4.94 0 0 1 1.64 6.21 4.93 4.93 0 0 1-2.27 2.06v-5.79a.8.8 0 0 0-.4-.69zm3.7 6.75a4.94 4.94 0 0 1-2.27 2.06v-5.79a.8.8 0 0 0-.4-.69l-5.95-3.44 2.06-1.19 4.92 2.84a4.94 4.94 0 0 1 1.64 6.21zm-7.46-3.8-2.69-1.55 2.69-1.55 2.69 1.55z"/>
+              </svg>
+            </g>
+            <text y="36" class="node-caption" text-anchor="middle">OPENAI</text>
+          </g>
+
+          <!-- Node 3: Google (Lower Right) -->
+          <g id="node-google" class="net-outer-node" data-model="google" transform="translate(304, 304)">
+            <circle class="node-bg" r="21"/>
+            <g class="node-icon-wrap" transform="translate(-10, -10)">
+              <!-- Official Google Gemini Star Sparkle -->
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 0 C12 6.627 6.627 12 0 12 C6.627 12 12 17.373 12 24 C12 17.373 17.373 12 24 12 C17.373 12 12 6.627 12 0 Z"/>
+              </svg>
+            </g>
+            <text y="36" class="node-caption" text-anchor="middle">GOOGLE</text>
+          </g>
+
+          <!-- Node 4: DeepSeek (Lower Left) -->
+          <g id="node-deepseek" class="net-outer-node active" data-model="deepseek" transform="translate(116, 304)">
+            <circle class="node-bg" r="21"/>
+            <g class="node-icon-wrap" transform="translate(-12, -9)">
+              <!-- Official DeepSeek Whale -->
+              <svg viewBox="0 0 377.1 277.86" width="24" height="18" fill="currentColor">
+                <path d="M373.15,23.32c-4-1.95-5.72,1.77-8.06,3.66-.79.62-1.47,1.43-2.14,2.14-5.85,6.26-12.67,10.36-21.57,9.86-13.04-.71-24.16,3.38-33.99,13.37-2.09-12.31-9.04-19.66-19.6-24.38-5.54-2.45-11.13-4.9-14.99-10.23-2.71-3.78-3.44-8-4.81-12.16-.85-2.51-1.72-5.09-4.6-5.52-3.13-.5-4.36,2.14-5.58,4.34-4.93,8.99-6.82,18.92-6.65,28.97.43,22.58,9.97,40.56,28.89,53.37,2.16,1.46,2.71,2.95,2.03,5.09-1.29,4.4-2.82,8.68-4.19,13.09-.85,2.82-2.14,3.44-5.15,2.2-10.39-4.34-19.37-10.76-27.29-18.55-13.46-13.02-25.63-27.41-40.81-38.67-3.57-2.64-7.12-5.09-10.81-7.41-15.49-15.07,2.03-27.45,6.08-28.9,4.25-1.52,1.47-6.79-12.23-6.73-13.69.06-26.24,4.65-42.21,10.76-2.34.93-4.79,1.61-7.32,2.14-14.5-2.73-29.55-3.35-45.29-1.58-29.62,3.32-53.28,17.34-70.68,41.28C1.29,88.2-3.63,120.88,2.39,155c6.33,35.91,24.64,65.68,52.8,88.94,29.18,24.1,62.8,35.91,101.15,33.65,23.29-1.33,49.23-4.46,78.48-29.24,7.38,3.66,15.12,5.12,27.97,6.23,9.89.93,19.41-.5,26.79-2.02,11.55-2.45,10.75-13.15,6.58-15.13-33.87-15.78-26.44-9.36-33.2-14.54,17.21-20.41,43.15-41.59,53.3-110.19.79-5.46.11-8.87,0-13.3-.06-2.67.54-3.72,3.61-4.03,8.48-.96,16.72-3.29,24.28-7.47,21.94-12,30.78-31.69,32.87-55.33.31-3.6-.06-7.35-3.86-9.24ZM181.96,235.97c-32.83-25.83-48.74-34.33-55.31-33.96-6.14.34-5.04,7.38-3.69,11.97,1.41,4.53,3.26,7.66,5.85,11.63,1.78,2.64,3.01,6.57-1.78,9.49-10.57,6.58-28.95-2.2-29.82-2.64-21.38-12.59-39.26-29.24-51.87-52.01-12.16-21.92-19.23-45.43-20.39-70.52-.31-6.08,1.47-8.22,7.49-9.3,7.92-1.46,16.11-1.77,24.03-.62,33.49,4.9,62.01,19.91,85.9,43.63,13.65,13.55,23.97,29.71,34.61,45.49,11.3,16.78,23.48,32.75,38.97,45.84,5.46,4.59,9.83,8.09,14,10.67-12.59,1.4-33.62,1.71-47.99-9.68ZM197.69,134.65c0-2.7,2.15-4.84,4.87-4.84.6,0,1.16.12,1.66.31.67.25,1.29.62,1.77,1.18.87.84,1.36,2.08,1.36,3.35,0,2.7-2.15,4.84-4.85,4.84s-4.81-2.14-4.81-4.84ZM246.55,159.77c-3.13,1.27-6.26,2.39-9.27,2.51-4.67.22-9.77-1.68-12.55-4-4.3-3.6-7.36-5.61-8.67-11.94-.54-2.7-.23-6.85.25-9.24,1.12-5.15-.12-8.44-3.74-11.44-2.96-2.45-6.7-3.1-10.82-3.1-1.54,0-2.95-.68-4-1.24-1.72-.87-3.13-3.01-1.78-5.64.43-.84,2.53-2.92,3.02-3.29,5.58-3.19,12.03-2.14,18,.25,5.54,2.26,9.71,6.42,15.72,12.28,6.16,7.1,7.26,9.09,10.76,14.39,2.76,4.19,5.29,8.47,7.01,13.37,1.04,3.04-.31,5.55-3.94,7.1Z"/>
+              </svg>
+            </g>
+            <text y="36" class="node-caption" text-anchor="middle">DEEPSEEK</text>
+          </g>
+
+          <!-- Node 5: Meta (Upper Left) -->
+          <g id="node-meta" class="net-outer-node" data-model="meta" transform="translate(86, 156)">
+            <circle class="node-bg" r="21"/>
+            <g class="node-icon-wrap" transform="translate(-11, -11)">
+              <!-- Official Meta Ribbon Infinity -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M16.99 6.25c-2.3 0-4.08 1.4-5 2.84-.92-1.44-2.7-2.84-5-2.84C3.06 6.25.75 9.17.75 12.75c0 3.78 2.5 6.75 6.25 6.75 2.37 0 4.14-1.4 5-2.84.86 1.44 2.63 2.84 5 2.84 3.75 0 6.25-2.97 6.25-6.75 0-3.58-2.31-6.5-6.26-6.5zm-10 10.75c-2.34 0-3.75-1.92-3.75-4.25 0-2.33 1.41-4.25 3.75-4.25 1.76 0 3.2 1.34 3.88 3.12-.4 1.05-.9 2.08-1.55 3.01-.67.92-1.5 1.37-2.33 1.37zm10 0c-.83 0-1.66-.45-2.33-1.37-.65-.93-1.15-1.96-1.55-3.01.68-1.78 2.12-3.12 3.88-3.12 2.34 0 3.75 1.92 3.75 4.25 0 2.33-1.41 4.25-3.75 4.25z"/>
+              </svg>
+            </g>
+            <text y="36" class="node-caption" text-anchor="middle">META</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Right: Model List Table -->
+      <div class="models-table-wrap has-active" id="modelsTableWrap">
+        <!-- Row 1: Anthropic -->
+        <div class="model-row" data-model="anthropic">
+          <div class="provider-col">ANTHROPIC</div>
+          <div class="names-col">Claude Opus <span class="dot">&middot;</span> Claude Sonnet <span class="dot">&middot;</span> Claude Haiku</div>
+        </div>
+
+        <!-- Row 2: OpenAI -->
+        <div class="model-row" data-model="openai">
+          <div class="provider-col">OPENAI</div>
+          <div class="names-col">GPT <span class="dot">&middot;</span> Codex</div>
+        </div>
+
+        <!-- Row 3: Google -->
+        <div class="model-row" data-model="google">
+          <div class="provider-col">GOOGLE</div>
+          <div class="names-col">Gemini</div>
+        </div>
+
+        <!-- Row 4: DeepSeek (Active in Image 2) -->
+        <div class="model-row active" data-model="deepseek">
+          <div class="provider-col">DEEPSEEK</div>
+          <div class="names-col">DeepSeek</div>
+        </div>
+
+        <!-- Row 5: Meta -->
+        <div class="model-row" data-model="meta">
+          <div class="provider-col">META</div>
+          <div class="names-col">Llama</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const modelConfig = {
+      anthropic: {
+        nodeId: 'node-anthropic',
+        lineId: 'line-anthropic',
+        glowX: 380,
+        glowY: 90
+      },
+      openai: {
+        nodeId: 'node-openai',
+        lineId: 'line-openai',
+        glowX: 410,
+        glowY: 155
+      },
+      google: {
+        nodeId: 'node-google',
+        lineId: 'line-google',
+        glowX: 400,
+        glowY: 230
+      },
+      deepseek: {
+        nodeId: 'node-deepseek',
+        lineId: 'line-deepseek',
+        glowX: 250,
+        glowY: 300
+      },
+      meta: {
+        nodeId: 'node-meta',
+        lineId: 'line-meta',
+        glowX: 320,
+        glowY: 360
+      }
+    };
+
+    const tableWrap = document.getElementById('modelsTableWrap');
+    const rows = document.querySelectorAll('.model-row');
+    const nodes = document.querySelectorAll('.net-outer-node');
+    const lines = document.querySelectorAll('.net-line');
+    const glowOrb = document.getElementById('connectionGlowOrb');
+
+    function setActiveModel(modelKey) {
+      if (!modelConfig[modelKey]) return;
+
+      tableWrap.classList.add('has-active');
+
+      // Update rows
+      rows.forEach(r => {
+        if (r.getAttribute('data-model') === modelKey) {
+          r.classList.add('active');
+        } else {
+          r.classList.remove('active');
+        }
+      });
+
+      // Update nodes
+      nodes.forEach(n => {
+        if (n.getAttribute('data-model') === modelKey) {
+          n.classList.add('active');
+        } else {
+          n.classList.remove('active');
+        }
+      });
+
+      // Update lines
+      lines.forEach(l => {
+        if (l.id === modelConfig[modelKey].lineId) {
+          l.classList.add('active');
+        } else {
+          l.classList.remove('active');
+        }
+      });
+
+      // Position connection glow orb
+      const cfg = modelConfig[modelKey];
+      glowOrb.style.left = cfg.glowX + 'px';
+      glowOrb.style.top = cfg.glowY + 'px';
+      glowOrb.classList.add('visible');
+    }
+
+    // Row hover listeners
+    rows.forEach(row => {
+      row.addEventListener('mouseenter', () => {
+        const model = row.getAttribute('data-model');
+        setActiveModel(model);
+      });
+    });
+
+    // Node hover listeners
+    nodes.forEach(node => {
+      node.addEventListener('mouseenter', () => {
+        const model = node.getAttribute('data-model');
+        setActiveModel(model);
+      });
+    });
+
+    // Initialize with DeepSeek as active (matching image 2)
+    setActiveModel('deepseek');
+  </script>
+</body>
+</html>
